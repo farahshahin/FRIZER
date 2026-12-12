@@ -1,3 +1,4 @@
+import { NominationProvider } from "./context/NominationContext";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import FeedbackPage from "./pages/user/FeedbackPage";
 import PredictReactionPage from "./pages/user/PredictReactionPage";
