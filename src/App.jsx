@@ -1,3 +1,4 @@
+import HomePage from "./pages/HomePage";
 import { NominationProvider } from "./context/NominationContext";
 import Footer from "./components/Footer";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -15,6 +16,7 @@ export default function App() {
             <Navbar />
             <div className="frizer-app-content">
         <Routes>
+            <Route path="/" element={<HomePage/>}/>
             <Route path="/feedback" element={<FeedbackPage/>}/>
             <Route path="/guess" element={<PredictReactionPage/>}/>
             <Route path="/invite" element={<InvitationPage/>}/>
