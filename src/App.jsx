@@ -8,7 +8,7 @@ import Nomination from "./pages/Nomination.jsx"
 export default function App() {
   return (
       <BrowserRouter>
-        <NominationProvider>
+
             <Navbar />
         <Routes>
             <Route path="/feedback" element={<FeedbackPage/>}/>
@@ -16,7 +16,6 @@ export default function App() {
             <Route path="/invite" element={<InvitationPage/>}/>
             <Route path="/nomination" element={<Nomination />} />
         </Routes>
-      </NominationProvider>
       </BrowserRouter>
   );
 }

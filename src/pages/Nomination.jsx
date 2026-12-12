@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+import { useNomination } from "../context/NominationContext";
+
 import NominationProgress from "../components/nomination/NominationProgress";
 import NominationHeader from "../components/nomination/NominationHeader";
 import NominationPersonalInfo from "../components/nomination/NominationPersonalInfo";
@@ -13,14 +15,27 @@ export default function Nomination() {
     const navigate = useNavigate();
     const { i18n } = useTranslation();
 
+    // Get shared nomination data from Context
+    const { data, update } = useNomination();
+
     const isArabic = i18n.language?.startsWith("ar");
 
-    const [name, setName] = useState("");
-    const [phone, setPhone] = useState("");
+    // Dial code and validation errors remain local
     const [dialCode, setDialCode] = useState("+970");
-    const [selectedReasons, setSelectedReasons] = useState([]);
-    const [customReason, setCustomReason] = useState("");
     const [errors, setErrors] = useState({});
+
+    // Values stored in Context
+    const name = data.name;
+    const phone = data.phone;
+    const selectedReasons = data.reasons;
+    const customReason = data.reasonText;
+
+    // Context update functions
+    const setName = (value) => update({ name: value });
+
+    const setPhone = (value) => update({ phone: value });
+
+    const setCustomReason = (value) => update({ reasonText: value });
 
     const steps = isArabic
         ? ["الترشيح", "توقّع رأيه", "الدعوة"]
@@ -54,11 +69,11 @@ export default function Nomination() {
     ];
 
     const toggleReason = (id) => {
-        setSelectedReasons((previous) =>
-            previous.includes(id)
-                ? previous.filter((reason) => reason !== id)
-                : [...previous, id]
-        );
+        const updatedReasons = selectedReasons.includes(id)
+            ? selectedReasons.filter((reason) => reason !== id)
+            : [...selectedReasons, id];
+
+        update({ reasons: updatedReasons });
 
         setErrors((previous) => ({
             ...previous,
@@ -88,6 +103,7 @@ export default function Nomination() {
         }
 
         setErrors(newErrors);
+
         return Object.keys(newErrors).length === 0;
     };
 
