@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { useNomination } from "../context/NominationContext";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -11,11 +12,12 @@ import NominationStyles from "../components/nomination/NominationStyles";
 
 export default function Nomination() {
     const navigate = useNavigate();
+    const { data, update } = useNomination();
     const { i18n } = useTranslation();
 
     const isArabic = i18n.language?.startsWith("ar");
 
-    const [name, setName] = useState("");
+    const [name, setName] = useState(data.name);
     const [phone, setPhone] = useState("");
     const [dialCode, setDialCode] = useState("+970");
     const [selectedReasons, setSelectedReasons] = useState([]);
@@ -97,22 +99,19 @@ export default function Nomination() {
         if (!validate()) return;
 
         const nomination = {
-            id: crypto.randomUUID(),
             name: name.trim(),
             phone: `${dialCode}${phone}`,
             reasons: selectedReasons,
             customReason: customReason.trim(),
-            createdAt: new Date().toISOString(),
         };
 
-        sessionStorage.setItem(
-            "frizer-nomination-draft",
-            JSON.stringify(nomination)
-        );
-
-        navigate("/guess", {
-            state: { nomination },
+        update({
+            name: nomination.name,
+            phone: nomination.phone,
+            reasons: nomination.reasons,
+            reasonText: nomination.customReason,
         });
+        navigate("/guess");
     };
 
     return (
