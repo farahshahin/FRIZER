@@ -1,0 +1,39 @@
+import { NavLink } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import EnglishLogo from "../assets/English.png";
+import ArabicLogo from "../assets/arabic.png";
+import "../styles/footer.css";
+
+const socials = [
+    { name: "Facebook", icon: "facebook", href: "https://www.facebook.com/Frizerps/" },
+    { name: "Instagram", icon: "instagram", href: "https://www.instagram.com/frizer.ps/" },
+    { name: "WhatsApp", icon: "whatsapp", href: "https://wa.me/970599959531" },
+];
+
+export default function Footer() {
+    const { t, i18n } = useTranslation();
+    const isArabic = i18n.language?.startsWith("ar");
+    return (
+        <footer className="frizer-footer" dir={isArabic ? "rtl" : "ltr"} lang={isArabic ? "ar" : "en"}>
+            <div className="frizer-footer-inner container">
+                <NavLink to="/" className="frizer-footer-brand" aria-label={t("navbar.home")}>
+                    <img src={isArabic ? ArabicLogo : EnglishLogo} alt="FRIZER" />
+                </NavLink>
+                <p className="frizer-footer-tagline">{t("footer.tagline")}</p>
+                <nav className="frizer-footer-nav" aria-label={t("footer.navigation")}>
+                    <NavLink to="/" end>{t("navbar.home")}</NavLink>
+                    <NavLink to="/nomination">{t("navbar.nomination")}</NavLink>
+                    <NavLink to="/feedback">{t("navbar.feedback")}</NavLink>
+                </nav>
+                <div className="frizer-footer-social" aria-label={t("footer.social")}>
+                    {socials.map(({ name, icon, href }) => (
+                        <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}>
+                            <i className={`bi bi-${icon}`} aria-hidden="true" />
+                        </a>
+                    ))}
+                </div>
+                <p className="frizer-footer-copyright">{t("footer.copyright", { year: new Date().getFullYear() })}</p>
+            </div>
+        </footer>
+    );
+}

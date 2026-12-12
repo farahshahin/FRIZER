@@ -4,6 +4,12 @@ import { initReactI18next } from "react-i18next";
 const resources = {
     en: {
         translation: {
+            footer: {
+                tagline: "Good taste is worth sharing!",
+                navigation: "Footer navigation",
+                social: "Social media",
+                copyright: "© {{year}} FRIZER NOMINATE. All rights reserved.",
+            },
             navbar: {
                 nomination: "Nomination",
                 feedback: "Feedback",
@@ -34,6 +40,12 @@ const resources = {
 
     ar: {
         translation: {
+            footer: {
+                tagline: "الطعم الحلو ما بنخليه لحالنا!",
+                navigation: "روابط التذييل",
+                social: "وسائل التواصل الاجتماعي",
+                copyright: "© {{year}} FRIZER NOMINATE. جميع الحقوق محفوظة.",
+            },
             navbar: {
                 nomination: "الترشيح",
                 feedback: "فيدباك",
