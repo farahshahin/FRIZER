@@ -1,4 +1,5 @@
 
+import { useNomination } from "../context/NominationContext";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -11,6 +12,7 @@ import NominationStyles from "../components/nomination/NominationStyles";
 
 export default function Nomination() {
     const navigate = useNavigate();
+    const { update } = useNomination();
     const { i18n } = useTranslation();
 
     const isArabic = i18n.language?.startsWith("ar");
@@ -105,14 +107,8 @@ export default function Nomination() {
             createdAt: new Date().toISOString(),
         };
 
-        sessionStorage.setItem(
-            "frizer-nomination-draft",
-            JSON.stringify(nomination)
-        );
-
-        navigate("/guess", {
-            state: { nomination },
-        });
+        update({name: nomination.name, phone: nomination.phone, reasons: nomination.reasons, reasonText: nomination.customReason, nominationComplete: true, predictionComplete: false, guesses: [], guessText: ""});
+        navigate("/guess");
     };
 
     return (
