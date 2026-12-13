@@ -1,7 +1,8 @@
 
 import { useState, useEffect } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useNomination } from "../context/NominationContext";
 import useIsMobile from "../hooks/useMobile";
 
 import EnglishLogo from "../assets/English.png";
@@ -10,6 +11,10 @@ import ArabicLogo from "../assets/arabic.png";
 export default function Navbar() {
     const { t, i18n } = useTranslation();
     const navigate = useNavigate();
+    const { pathname } = useLocation();
+    const { reset } = useNomination();
+    const inFlow = ["/feedback","/nomination","/guess","/invite"].includes(pathname);
+    const leave = () => { reset(); closeMenu(); navigate("/"); };
     const isMobile = useIsMobile(992);
 
     const [menuOpen, setMenuOpen] = useState(false);
@@ -77,7 +82,7 @@ export default function Navbar() {
             className="frizer-start-btn"
             onClick={() => {
                 closeMenu();
-                navigate("/nomination");
+                reset(); navigate("/feedback?mode=nomination");
             }}
         >
             <span>{t("navbar.start")}</span>
@@ -97,7 +102,7 @@ export default function Navbar() {
             </NavLink>
 
             <NavLink
-                to="/nomination"
+                to="/feedback?mode=nomination"
                 className={linkClass}
                 onClick={closeMenu}
             >
@@ -109,7 +114,7 @@ export default function Navbar() {
                 className={linkClass}
                 onClick={closeMenu}
             >
-                {t("navbar.feedback")}
+                {isArabic ? "أعطي رأيك" : "Give feedback"}
             </NavLink>
         </>
     );
@@ -125,21 +130,22 @@ export default function Navbar() {
                     <NavLink
                         to="/"
                         className="frizer-brand"
-                        onClick={closeMenu}
+                        onClick={() => { if(inFlow) reset(); closeMenu(); }}
                         aria-label="FRIZER Home"
                     >
                         <img src={logo} alt="FRIZER" className="frizer-logo" />
                     </NavLink>
 
+                    {inFlow && <div className="d-flex align-items-center gap-2"><LanguageButton/><button type="button" className="frizer-language" onClick={leave}>{isArabic ? "خروج" : "Exit"}</button></div>}
                     {/* Desktop Navigation */}
-                    {!isMobile && (
+                    {!isMobile && !inFlow && (
                         <div className="frizer-nav-center">
                             <NavigationLinks />
                         </div>
                     )}
 
                     {/* Desktop Actions */}
-                    {!isMobile && (
+                    {!isMobile && !inFlow && (
                         <div className="frizer-actions">
                             <StartButton />
                             <LanguageButton />
@@ -147,7 +153,7 @@ export default function Navbar() {
                     )}
 
                     {/* Mobile Actions */}
-                    {isMobile && (
+                    {isMobile && !inFlow && (
                         <div className="frizer-mobile-actions">
                             <button
                                 type="button"
@@ -166,7 +172,7 @@ export default function Navbar() {
             </header>
 
             {/* Fullscreen Mobile Menu */}
-            {isMobile && (
+            {isMobile && !inFlow && (
                 <div
                     className={`frizer-fullscreen-menu ${menuOpen ? "show" : ""}`}
                     aria-hidden={!menuOpen}
@@ -199,7 +205,7 @@ export default function Navbar() {
                             </NavLink>
 
                             <NavLink
-                                to="/nomination"
+                                to="/feedback?mode=nomination"
                                 className={linkClass}
                                 onClick={closeMenu}
                                 tabIndex={menuOpen ? 0 : -1}
@@ -213,7 +219,7 @@ export default function Navbar() {
                                 onClick={closeMenu}
                                 tabIndex={menuOpen ? 0 : -1}
                             >
-                                {t("navbar.feedback")}
+                                {isArabic ? "أعطي رأيك" : "Give feedback"}
                             </NavLink>
                         </div>
 
