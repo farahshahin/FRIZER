@@ -11,6 +11,7 @@ export default function PredictionForm() {
 
   const toggle = (guess) =>
     update({
+      predictionComplete:false,
       guesses: data.guesses.includes(guess)
         ? data.guesses.filter((g) => g !== guess)
         : [...data.guesses, guess],
@@ -25,7 +26,9 @@ export default function PredictionForm() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void navigate("/invite");
+          if (!data.guesses.length && !data.guessText.trim()) return;
+          update({predictionComplete:true});
+          navigate("/invite");
         }}
       >
         <ChoiceChips label={t.guess.group} options={t.guess.guesses} selected={data.guesses} onToggle={toggle} />
@@ -36,11 +39,11 @@ export default function PredictionForm() {
           id="guess-text"
           rows={3}
           value={data.guessText}
-          onChange={(e) => update({ guessText: e.target.value })}
+          onChange={(e) => update({ guessText: e.target.value, predictionComplete:false })}
           placeholder={t.guess.textPlaceholder}
           className={`${fieldClass} mt-5 resize-none`}
         />
-        <button type="submit" className="btn-pop mt-8 w-full px-10 py-4 text-xl sm:w-auto">
+        <button type="submit" disabled={!data.guesses.length && !data.guessText.trim()} className="btn-pop mt-8 w-full px-10 py-4 text-xl sm:w-auto">
           {t.next}
         </button>
       </form>
