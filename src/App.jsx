@@ -1,7 +1,9 @@
+import FlowGuard from "./components/common/FlowGuard";
+import FeedbackSuccessPage from "./pages/user/FeedbackSuccessPage";
 import HomePage from "./pages/HomePage";
 import { NominationProvider } from "./context/NominationContext";
 import Footer from "./components/Footer";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import FeedbackPage from "./pages/user/FeedbackPage";
 import PredictReactionPage from "./pages/user/PredictReactionPage";
 import InvitationPage from "./pages/user/InvitationPage";
@@ -18,9 +20,11 @@ export default function App() {
         <Routes>
             <Route path="/" element={<HomePage/>}/>
             <Route path="/feedback" element={<FeedbackPage/>}/>
-            <Route path="/guess" element={<PredictReactionPage/>}/>
-            <Route path="/invite" element={<InvitationPage/>}/>
-            <Route path="/nomination" element={<Nomination />} />
+            <Route path="/guess" element={<FlowGuard step={3}><PredictReactionPage/></FlowGuard>}/>
+            <Route path="/invite" element={<FlowGuard step={4}><InvitationPage/></FlowGuard>}/>
+            <Route path="/nomination" element={<FlowGuard step={2}><Nomination /></FlowGuard>} />
+        <Route path="/feedback/success" element={<FeedbackSuccessPage/>}/>
+            <Route path="*" element={<Navigate to="/" replace/>}/>
         </Routes>
             </div>
             <Footer />
