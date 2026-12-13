@@ -1,4 +1,4 @@
-import {useNavigate} from "react-router-dom";
+import {useNavigate,useSearchParams} from "react-router-dom";
 import {useState} from "react";
 const STARS=[1,2,3,4,5];
 import {ChoiceChips,fieldClass,StepShell} from "../common/StepShell";
@@ -7,6 +7,8 @@ import {useNomination} from "../../context/NominationContext";
 export default function FeedbackForm() {
   const { data, update } = useNomination();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const nominationMode = params.get('mode') === 'nomination';
   const { t, lang } = useLanguage();
   const [hover, setHover] = useState(0);
 
@@ -23,12 +25,13 @@ export default function FeedbackForm() {
   };
 
   return (
-    <StepShell step={1} title={t.feedback.title}>
+    <StepShell step={nominationMode ? 1 : 0} title={t.feedback.title}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           if (!rated) return;
-          void navigate("/nomination");
+          update({feedbackComplete: nominationMode, nominationComplete:false, predictionComplete:false, name:"", phone:"", reasons:[], reasonText:"", guesses:[], guessText:""});
+          navigate(nominationMode ? "/nomination" : "/feedback/success");
         }}
       >
         <div
