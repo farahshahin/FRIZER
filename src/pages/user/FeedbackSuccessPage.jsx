@@ -8,7 +8,7 @@ export default function FeedbackSuccessPage() {
  const ar = lang === "ar";
  return <StepShell step={0} title={ar ? "شكرًا على تقييمك!" : "Thank you for your feedback!"}>
  <div className="text-center"><i className="bi bi-check-circle display-3 text-success" aria-hidden="true"/>
- <p className="flow-intro mt-4">{ar ? "رأيك بهمنا. التقييم محفوظ مؤقتًا خلال هذه الجلسة." : "Your opinion matters. Your feedback is held temporarily in this session."}</p>
+ <p className="flow-intro mt-4">{ar ? "رأيك بهمنا. تم حفظ تقييمك." : "Your opinion matters. Your feedback has been saved."}</p>
  <Link className="btn-pop mt-4" to="/" onClick={reset}>{ar ? "العودة للرئيسية" : "Back to home"}</Link></div>
  </StepShell>;
 }
