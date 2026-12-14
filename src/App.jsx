@@ -1,3 +1,4 @@
+import ReceivedInvitationPage from "./pages/user/ReceivedInvitationPage";
 import FlowGuard from "./components/common/FlowGuard";
 import FeedbackSuccessPage from "./pages/user/FeedbackSuccessPage";
 import HomePage from "./pages/HomePage";
@@ -24,6 +25,7 @@ export default function App() {
             <Route path="/invite" element={<FlowGuard step={4}><InvitationPage/></FlowGuard>}/>
             <Route path="/nomination" element={<FlowGuard step={2}><Nomination /></FlowGuard>} />
         <Route path="/feedback/success" element={<FeedbackSuccessPage/>}/>
+            <Route path="/invitation/:token" element={<ReceivedInvitationPage/>}/>
             <Route path="*" element={<Navigate to="/" replace/>}/>
         </Routes>
             </div>
