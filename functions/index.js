@@ -154,3 +154,24 @@ exports.openInvitation = onCall(async (req) => {
     return {status: d.status === "created" ? "opened" : d.status};
   });
 });
+
+exports.adminDashboard = onCall(async (req) => {
+  if (!req.auth || req.auth.token.admin !== true ||
+      req.auth.token.firebase?.sign_in_provider !== "password") {
+    throw new HttpsError("permission-denied", "Admin required");
+  }
+  await limit(req.auth.uid, "adminDashboard", 120);
+  const names = ["customers", "feedbacks", "nominations", "invitations"];
+  const counts = await Promise.all(names.map(n => db.collection(n).count().get()));
+  const ratings = await Promise.all([1,2,3,4,5].map(r =>
+    db.collection("feedbacks").where("rating", "==", r).count().get()));
+  const opened = await db.collection("invitations").where("status", "==", "opened").count().get();
+  const recent = await db.collection("feedbacks").orderBy("createdAt", "desc").limit(50).get();
+  const nominations = await db.collection("nominations").orderBy("createdAt", "desc").limit(50).get();
+  return {
+    counts: Object.fromEntries(names.map((n,i) => [n, counts[i].data().count])),
+    ratings: ratings.map(s => s.data().count), opened: opened.data().count,
+    feedbacks: recent.docs.map(s => { const d = s.data(); return {id:s.id, rating:d.rating, text:d.text, reasons:d.reasons, createdAt:d.createdAt?.toMillis() || null}; }),
+    nominations: nominations.docs.map(s => { const d = s.data(); return {id:s.id, name:d.name, status:d.status, guesses:d.guesses || [], createdAt:d.createdAt?.toMillis() || null}; }),
+  };
+});
