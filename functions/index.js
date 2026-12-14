@@ -8,6 +8,19 @@ initializeApp();
 setGlobalOptions({region: "europe-west1", maxInstances: 10});
 const db = getFirestore();
 const now = () => FieldValue.serverTimestamp();
+const DAY = 86400000;
+async function limit(uid, action, max) {
+  const day = Math.floor(Date.now() / DAY);
+  const ref = db.collection("rateLimits").doc(uid + "_" + action + "_" + day);
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const count = snap.exists ? snap.data().count : 0;
+    if (count >= max) {
+      throw new HttpsError("resource-exhausted", "Daily request limit");
+    }
+    tx.set(ref, {count: count + 1, expiresAt: new Date((day + 2) * DAY)});
+  });
+}
 const fail = () => {
   throw new HttpsError("invalid-argument", "Invalid input");
 };
@@ -30,6 +43,7 @@ function id(value) {
 }
 exports.saveFeedback = onCall(async (req) => {
   const uid = uidOf(req);
+  await limit(uid, "saveFeedback", 30);
   const d = req.data || {};
   const key = id(d.id);
   if (!Number.isInteger(d.rating) || d.rating < 1 || d.rating > 5) fail();
@@ -54,6 +68,7 @@ exports.saveFeedback = onCall(async (req) => {
 });
 exports.createNomination = onCall(async (req) => {
   const uid = uidOf(req);
+  await limit(uid, "createNomination", 30);
   const d = req.data || {};
   const key = id(d.id);
   const feedbackId = id(d.feedbackId);
@@ -80,6 +95,7 @@ exports.createNomination = onCall(async (req) => {
 });
 exports.savePrediction = onCall(async (req) => {
   const uid = uidOf(req);
+  await limit(uid, "savePrediction", 30);
   const d = req.data || {};
   const ref = db.collection("nominations").doc(id(d.nominationId));
   const guesses = choices(d.guesses);
@@ -99,6 +115,7 @@ exports.savePrediction = onCall(async (req) => {
 });
 exports.createInvitation = onCall(async (req) => {
   const uid = uidOf(req);
+  await limit(uid, "createInvitation", 30);
   const ref = db.collection("nominations").doc(id(req.data?.nominationId));
   return db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
@@ -113,6 +130,7 @@ exports.createInvitation = onCall(async (req) => {
     const token = randomBytes(24).toString("hex");
     tx.create(db.collection("invitations").doc(token), {
       ownerId: uid, nominationId: ref.id, status: "created", createdAt: now(),
+      expiresAt: new Date(Date.now() + 7 * DAY),
     });
     tx.update(ref, {invitationId: token, status: "invited"});
     return {token};
@@ -120,13 +138,19 @@ exports.createInvitation = onCall(async (req) => {
 });
 exports.openInvitation = onCall(async (req) => {
   const uid = uidOf(req);
+  await limit(uid, "openInvitation", 60);
   const ref = db.collection("invitations").doc(id(req.data?.token));
   return db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) throw new HttpsError("not-found", "Invitation not found");
     const d = snap.data();
-    if (d.ownerId === uid) return {status: d.status};
-    if (d.status === "created") tx.update(ref, {status: "opened", openedAt: now()});
+    if (!d.expiresAt || d.expiresAt.toMillis() <= Date.now()) {
+      throw new HttpsError("failed-precondition", "Invitation expired");
+    }
+    if (d.ownerId === uid) {
+      throw new HttpsError("failed-precondition", "Cannot open your own invitation");
+    }
+    if (d.status === "created") tx.update(ref, {status: "opened", openedAt: now(), openedBy: uid});
     return {status: d.status === "created" ? "opened" : d.status};
   });
 });
