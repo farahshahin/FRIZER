@@ -1,3 +1,6 @@
+import {saveFeedback} from "../../services/backend";
+import useBackendSubmit from "../../hooks/useBackendSubmit";
+import {useRef} from "react";
 import {useNavigate,useSearchParams} from "react-router-dom";
 import {useState} from "react";
 const STARS=[1,2,3,4,5];
@@ -5,6 +8,8 @@ import {ChoiceChips,fieldClass,StepShell} from "../common/StepShell";
 import {useLanguage} from "../../hooks/useFlowLanguage";
 import {useNomination} from "../../context/NominationContext";
 export default function FeedbackForm() {
+  const {run,busy,error}=useBackendSubmit();
+  const submissionId=useRef(null);
   const { data, update } = useNomination();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -30,8 +35,12 @@ export default function FeedbackForm() {
         onSubmit={(e) => {
           e.preventDefault();
           if (!rated) return;
-          update({feedbackComplete: nominationMode, nominationComplete:false, predictionComplete:false, name:"", phone:"", reasons:[], reasonText:"", guesses:[], guessText:""});
+          run(async () => {
+          submissionId.current ??= crypto.randomUUID();
+          const result = await saveFeedback({id:submissionId.current,rating:data.rating,reasons:data.feedbackReasons,text:data.feedback});
+          update({feedbackId:result.id,nominationId:"",feedbackComplete: nominationMode, nominationComplete:false, predictionComplete:false, name:"", phone:"", reasons:[], reasonText:"", guesses:[], guessText:""});
           navigate(nominationMode ? "/nomination" : "/feedback/success");
+          });
         }}
       >
         <div
@@ -87,9 +96,10 @@ export default function FeedbackForm() {
           </div>
         )}
 
+        {error && <p role="alert" className="text-danger">{error}</p>}
         <button
           type="submit"
-          disabled={!rated}
+          disabled={!rated || busy}
           className="btn-pop mt-8 w-full gap-3 px-10 py-4 text-xl sm:w-auto"
         >
           {t.feedback.submit}
