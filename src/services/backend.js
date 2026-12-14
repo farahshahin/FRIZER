@@ -1,8 +1,12 @@
-import { signInAnonymously } from "firebase/auth";
-import { getFunctions, httpsCallable } from "firebase/functions";
+import { connectAuthEmulator, signInAnonymously } from "firebase/auth";
+import { connectFunctionsEmulator, getFunctions, httpsCallable } from "firebase/functions";
 import app, { auth } from "../firebase";
 
 const functions = getFunctions(app, "europe-west1");
+if (import.meta.env.DEV && import.meta.env.VITE_USE_FIREBASE_EMULATORS === "true") {
+  connectAuthEmulator(auth, "http://127.0.0.1:9099", {disableWarnings: true});
+  connectFunctionsEmulator(functions, "127.0.0.1", 5001);
+}
 let signingIn;
 async function ensureUser() {
   await auth.authStateReady();
