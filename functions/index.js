@@ -1,32 +1,132 @@
-/**
- * Import function triggers from their respective submodules:
- *
- * const {onCall} = require("firebase-functions/v2/https");
- * const {onDocumentWritten} = require("firebase-functions/v2/firestore");
- *
- * See a full list of supported triggers at https://firebase.google.com/docs/functions
- */
+const {onCall, HttpsError} = require("firebase-functions/v2/https");
+const {setGlobalOptions} = require("firebase-functions/v2");
+const {initializeApp} = require("firebase-admin/app");
+const {getFirestore, FieldValue} = require("firebase-admin/firestore");
+const {randomBytes} = require("node:crypto");
 
-const {setGlobalOptions} = require("firebase-functions");
-const {onRequest} = require("firebase-functions/https");
-const logger = require("firebase-functions/logger");
-
-// For cost control, you can set the maximum number of containers that can be
-// running at the same time. This helps mitigate the impact of unexpected
-// traffic spikes by instead downgrading performance. This limit is a
-// per-function limit. You can override the limit for each function using the
-// `maxInstances` option in the function's options, e.g.
-// `onRequest({ maxInstances: 5 }, (req, res) => { ... })`.
-// NOTE: setGlobalOptions does not apply to functions using the v1 API. V1
-// functions should each use functions.runWith({ maxInstances: 10 }) instead.
-// In the v1 API, each function can only serve one request per container, so
-// this will be the maximum concurrent request count.
-setGlobalOptions({ maxInstances: 10 });
-
-// Create and deploy your first functions
-// https://firebase.google.com/docs/functions/get-started
-
-// exports.helloWorld = onRequest((request, response) => {
-//   logger.info("Hello logs!", {structuredData: true});
-//   response.send("Hello from Firebase!");
-// });
+initializeApp();
+setGlobalOptions({region: "europe-west1", maxInstances: 10});
+const db = getFirestore();
+const now = () => FieldValue.serverTimestamp();
+const fail = () => {
+  throw new HttpsError("invalid-argument", "Invalid input");
+};
+function uidOf(req) {
+  if (!req.auth) throw new HttpsError("unauthenticated", "Sign in first");
+  return req.auth.uid;
+}
+function str(value, max) {
+  if (typeof value !== "string" || value.length > max) fail();
+  return value.trim();
+}
+function choices(value) {
+  if (!Array.isArray(value) || value.length > 10) fail();
+  return [...new Set(value.map((v) => str(v, 80)))];
+}
+function id(value) {
+  const v = str(value, 80);
+  if (!/^[a-zA-Z0-9_-]{16,80}$/.test(v)) fail();
+  return v;
+}
+exports.saveFeedback = onCall(async (req) => {
+  const uid = uidOf(req);
+  const d = req.data || {};
+  const key = id(d.id);
+  if (!Number.isInteger(d.rating) || d.rating < 1 || d.rating > 5) fail();
+  const ref = db.collection("feedbacks").doc(key);
+  const customer = db.collection("customers").doc(uid);
+  const payload = {
+    ownerId: uid, rating: d.rating, reasons: choices(d.reasons),
+    text: str(d.text, 2000), createdAt: now(),
+  };
+  await db.runTransaction(async (tx) => {
+    const old = await tx.get(ref);
+    if (old.exists) {
+      if (old.data().ownerId !== uid) {
+        throw new HttpsError("permission-denied", "Not your feedback");
+      }
+      return;
+    }
+    tx.create(ref, payload);
+    tx.set(customer, {updatedAt: now()}, {merge: true});
+  });
+  return {id: key};
+});
+exports.createNomination = onCall(async (req) => {
+  const uid = uidOf(req);
+  const d = req.data || {};
+  const key = id(d.id);
+  const feedbackId = id(d.feedbackId);
+  const name = str(d.name, 100);
+  const phone = str(d.phone, 20);
+  const reasons = choices(d.reasons);
+  const reasonText = str(d.reasonText, 1000);
+  if (!name || !/^\+[1-9]\d{7,14}$/.test(phone) ||
+      (!reasons.length && !reasonText)) fail();
+  const ref = db.collection("nominations").doc(key);
+  await db.runTransaction(async (tx) => {
+    const feedback = await tx.get(db.collection("feedbacks").doc(feedbackId));
+    const old = await tx.get(ref);
+    if (!feedback.exists || feedback.data().ownerId !== uid ||
+        (old.exists && old.data().ownerId !== uid)) {
+      throw new HttpsError("permission-denied", "Invalid ownership");
+    }
+    if (!old.exists) tx.create(ref, {
+      ownerId: uid, feedbackId, name, phone, reasons, reasonText,
+      status: "created", createdAt: now(),
+    });
+  });
+  return {id: key};
+});
+exports.savePrediction = onCall(async (req) => {
+  const uid = uidOf(req);
+  const d = req.data || {};
+  const ref = db.collection("nominations").doc(id(d.nominationId));
+  const guesses = choices(d.guesses);
+  const guessText = str(d.guessText, 1000);
+  if (!guesses.length && !guessText) fail();
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists || snap.data().ownerId !== uid) {
+      throw new HttpsError("permission-denied", "Not your nomination");
+    }
+    if (snap.data().invitationId) {
+      throw new HttpsError("failed-precondition", "Invitation already created");
+    }
+    tx.update(ref, {guesses, guessText, status: "predicted", updatedAt: now()});
+  });
+  return {ok: true};
+});
+exports.createInvitation = onCall(async (req) => {
+  const uid = uidOf(req);
+  const ref = db.collection("nominations").doc(id(req.data?.nominationId));
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists || snap.data().ownerId !== uid) {
+      throw new HttpsError("permission-denied", "Not your nomination");
+    }
+    const d = snap.data();
+    if (d.invitationId) return {token: d.invitationId};
+    if (d.status !== "predicted") {
+      throw new HttpsError("failed-precondition", "Prediction required");
+    }
+    const token = randomBytes(24).toString("hex");
+    tx.create(db.collection("invitations").doc(token), {
+      ownerId: uid, nominationId: ref.id, status: "created", createdAt: now(),
+    });
+    tx.update(ref, {invitationId: token, status: "invited"});
+    return {token};
+  });
+});
+exports.openInvitation = onCall(async (req) => {
+  const uid = uidOf(req);
+  const ref = db.collection("invitations").doc(id(req.data?.token));
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) throw new HttpsError("not-found", "Invitation not found");
+    const d = snap.data();
+    if (d.ownerId === uid) return {status: d.status};
+    if (d.status === "created") tx.update(ref, {status: "opened", openedAt: now()});
+    return {status: d.status === "created" ? "opened" : d.status};
+  });
+});
