@@ -1,3 +1,4 @@
+import AdminPage from "./pages/admin/AdminPage";
 import ReceivedInvitationPage from "./pages/user/ReceivedInvitationPage";
 import FlowGuard from "./components/common/FlowGuard";
 import FeedbackSuccessPage from "./pages/user/FeedbackSuccessPage";
@@ -14,7 +15,11 @@ import Nomination from "./pages/Nomination.jsx"
 export default function App() {
   return (
       <BrowserRouter>
-        <NominationProvider>
+        <Routes>
+<Route path="/admin/login" element={<AdminPage login/>}/>
+<Route path="/admin/dashboard" element={<AdminPage/>}/>
+<Route path="/admin/*" element={<Navigate to="/admin/dashboard" replace/>}/>
+<Route path="*" element={<NominationProvider>
             <div className="frizer-app-shell">
             <Navbar />
             <div className="frizer-app-content">
@@ -31,7 +36,8 @@ export default function App() {
             </div>
             <Footer />
             </div>
-      </NominationProvider>
+      </NominationProvider>}/>
+</Routes>
       </BrowserRouter>
   );
 }
