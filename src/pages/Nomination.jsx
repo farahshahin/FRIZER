@@ -113,7 +113,7 @@ export default function Nomination() {
         };
 
         run(async () => {
-        const result = await createNomination({id:nomination.id,feedbackId:data.feedbackId,name:nomination.name,phone:nomination.phone,reasons:nomination.reasons,reasonText:nomination.customReason});
+        const result = await createNomination({id:nomination.id,feedbackId:data.feedbackId,sourceInvitationId:data.sourceInvitationId,name:nomination.name,phone:nomination.phone,reasons:nomination.reasons,reasonText:nomination.customReason});
         update({nominationId:result.id,name: nomination.name, phone: nomination.phone, reasons: nomination.reasons, reasonText: nomination.customReason, nominationComplete: true, predictionComplete: false, guesses: [], guessText: ""});
         navigate("/guess");
         });
