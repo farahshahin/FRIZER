@@ -1,9 +1,12 @@
+import {savePrediction} from "../../services/backend";
+import useBackendSubmit from "../../hooks/useBackendSubmit";
 import {useNavigate} from "react-router-dom";
 
 import {ChoiceChips,fieldClass,StepShell} from "../common/StepShell";
 import {useLanguage} from "../../hooks/useFlowLanguage";
 import {useNomination} from "../../context/NominationContext";
 export default function PredictionForm() {
+  const {run,busy,error}=useBackendSubmit();
   const { data, update } = useNomination();
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -27,8 +30,11 @@ export default function PredictionForm() {
         onSubmit={(e) => {
           e.preventDefault();
           if (!data.guesses.length && !data.guessText.trim()) return;
+          run(async () => {
+          await savePrediction({nominationId:data.nominationId,guesses:data.guesses,guessText:data.guessText});
           update({predictionComplete:true});
           navigate("/invite");
+          });
         }}
       >
         <ChoiceChips label={t.guess.group} options={t.guess.guesses} selected={data.guesses} onToggle={toggle} />
@@ -43,7 +49,8 @@ export default function PredictionForm() {
           placeholder={t.guess.textPlaceholder}
           className={`${fieldClass} mt-5 resize-none`}
         />
-        <button type="submit" disabled={!data.guesses.length && !data.guessText.trim()} className="btn-pop mt-8 w-full px-10 py-4 text-xl sm:w-auto">
+        {error && <p role="alert" className="text-danger">{error}</p>}
+        <button type="submit" disabled={busy || (!data.guesses.length && !data.guessText.trim())} className="btn-pop mt-8 w-full px-10 py-4 text-xl sm:w-auto">
           {t.next}
         </button>
       </form>
