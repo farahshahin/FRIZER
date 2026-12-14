@@ -1,3 +1,6 @@
+import {createNomination} from "../services/backend";
+import useBackendSubmit from "../hooks/useBackendSubmit";
+import {useRef} from "react";
 
 import { useNomination } from "../context/NominationContext";
 import { useState } from "react";
@@ -12,7 +15,9 @@ import NominationStyles from "../components/nomination/NominationStyles";
 
 export default function Nomination() {
     const navigate = useNavigate();
-    const { update } = useNomination();
+    const { data, update } = useNomination();
+    const {run,busy,error}=useBackendSubmit();
+    const submissionId=useRef(null);
     const { i18n } = useTranslation();
 
     const isArabic = i18n.language?.startsWith("ar");
@@ -99,7 +104,7 @@ export default function Nomination() {
         if (!validate()) return;
 
         const nomination = {
-            id: crypto.randomUUID(),
+            id: submissionId.current ??= crypto.randomUUID(),
             name: name.trim(),
             phone: `${dialCode}${phone}`,
             reasons: selectedReasons,
@@ -107,8 +112,11 @@ export default function Nomination() {
             createdAt: new Date().toISOString(),
         };
 
-        update({name: nomination.name, phone: nomination.phone, reasons: nomination.reasons, reasonText: nomination.customReason, nominationComplete: true, predictionComplete: false, guesses: [], guessText: ""});
+        run(async () => {
+        const result = await createNomination({id:nomination.id,feedbackId:data.feedbackId,name:nomination.name,phone:nomination.phone,reasons:nomination.reasons,reasonText:nomination.customReason});
+        update({nominationId:result.id,name: nomination.name, phone: nomination.phone, reasons: nomination.reasons, reasonText: nomination.customReason, nominationComplete: true, predictionComplete: false, guesses: [], guessText: ""});
         navigate("/guess");
+        });
     };
 
     return (
@@ -173,7 +181,9 @@ export default function Nomination() {
                         setErrors={setErrors}
                     />
 
+                    {error && <p role="alert" className="text-danger">{error}</p>}
                     <button
+                        disabled={busy}
                         className="nomination-continue"
                         type="submit"
                     >
