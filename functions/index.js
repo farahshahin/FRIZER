@@ -86,7 +86,30 @@ exports.createNomination = onCall(async (req) => {
         (old.exists && old.data().ownerId !== uid)) {
       throw new HttpsError("permission-denied", "Invalid ownership");
     }
-    if (!old.exists) tx.create(ref, {
+    if (old.exists) return;
+    let lineage = {chainId:key, parentNominationId:null, sourceInvitationId:null, depth:1};
+    if (d.sourceInvitationId) {
+      const token = id(d.sourceInvitationId);
+      const invitationRef = db.collection("invitations").doc(token);
+      const invitation = await tx.get(invitationRef);
+      const inv = invitation.data();
+      if (!inv || inv.openedBy !== uid || inv.ownerId === uid ||
+          inv.status !== "opened" || !inv.expiresAt ||
+          inv.expiresAt.toMillis() <= Date.now() || inv.continuedNominationId) {
+        throw new HttpsError("failed-precondition", "Invitation cannot be continued");
+      }
+      const parent = await tx.get(db.collection("nominations").doc(inv.nominationId));
+      if (!parent.exists || parent.data().ownerId !== inv.ownerId ||
+          parent.data().invitationId !== token) {
+        throw new HttpsError("failed-precondition", "Invalid parent");
+      }
+      lineage = {chainId:parent.data().chainId || parent.id,
+        parentNominationId:parent.id, sourceInvitationId:token,
+        depth:(parent.data().depth || 1)+1};
+      tx.update(invitationRef, {continuedNominationId:key, continuedAt:now()});
+    }
+    tx.create(ref, {
+      ...lineage,
       ownerId: uid, feedbackId, name, phone, reasons, reasonText,
       status: "created", createdAt: now(),
     });
@@ -150,6 +173,7 @@ exports.openInvitation = onCall(async (req) => {
     if (d.ownerId === uid) {
       throw new HttpsError("failed-precondition", "Cannot open your own invitation");
     }
+    if (d.openedBy && d.openedBy !== uid) throw new HttpsError("permission-denied", "Invitation already claimed");
     if (d.status === "created") tx.update(ref, {status: "opened", openedAt: now(), openedBy: uid});
     return {status: d.status === "created" ? "opened" : d.status};
   });
@@ -168,8 +192,11 @@ exports.adminDashboard = onCall(async (req) => {
   const opened = await db.collection("invitations").where("status", "==", "opened").count().get();
   const recent = await db.collection("feedbacks").orderBy("createdAt", "desc").limit(50).get();
   const nominations = await db.collection("nominations").orderBy("createdAt", "desc").limit(50).get();
+  const chainRows = await db.collection("nominations").orderBy("createdAt", "desc").limit(501).get();
   return {
     counts: Object.fromEntries(names.map((n,i) => [n, counts[i].data().count])),
+    chainTruncated: chainRows.size > 500,
+    chainRows: chainRows.docs.slice(0,500).map(s => {const d=s.data();return {id:s.id,chainId:d.chainId||s.id,parentNominationId:d.parentNominationId||null,depth:d.depth||1,name:d.name,status:d.status};}),
     ratings: ratings.map(s => s.data().count), opened: opened.data().count,
     feedbacks: recent.docs.map(s => { const d = s.data(); return {id:s.id, rating:d.rating, text:d.text, reasons:d.reasons, createdAt:d.createdAt?.toMillis() || null}; }),
     nominations: nominations.docs.map(s => { const d = s.data(); return {id:s.id, name:d.name, status:d.status, guesses:d.guesses || [], createdAt:d.createdAt?.toMillis() || null}; }),
