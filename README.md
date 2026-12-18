@@ -1,16 +1,88 @@
-# React + Vite
+# FRIZER NOMINATE
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A bilingual web experience for FRIZER customers: give feedback, nominate a friend, predict their reaction, and share an invitation. The admin dashboard tracks customer feedback and linked referral chains (Bite Chain).
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+React, Vite, React Router, Bootstrap, i18next, Firebase Authentication, Cloud Functions and Cloud Firestore.
 
-## React Compiler
+## Local setup
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Install Node.js 24 and the Firebase CLI. Use a Java version supported by your installed Firebase CLI for the Firestore emulator.
 
-## Expanding the ESLint configuration
+```powershell
+npm ci
+npm --prefix functions ci
+npm run lint
+npm --prefix functions run lint
+npm run build
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+If an older terminal has `ESLINT_USE_FLAT_CONFIG=false` set, remove that override before linting:
+
+```powershell
+Remove-Item Env:ESLINT_USE_FLAT_CONFIG -ErrorAction SilentlyContinue
+```
+
+### Run locally with Firebase emulators
+
+Terminal 1:
+
+```powershell
+firebase emulators:start --project demo-frizer --only auth,functions,firestore
+```
+
+Wait for **All emulators ready!**. Do not launch another copy if the ports are already occupied.
+
+Terminal 2:
+
+```powershell
+$env:VITE_USE_FIREBASE_EMULATORS="true"
+$env:VITE_FIREBASE_EMULATOR_PROJECT_ID="demo-frizer"
+npm run dev
+```
+
+Open the Vite URL printed in the terminal. The admin login is at `/admin/login`, and emulator data is visible at `http://127.0.0.1:4000`.
+
+### Run backend tests
+
+With the emulators ready, open Terminal 3:
+
+```powershell
+$env:FRIZER_TEST_PROJECT="demo-frizer"
+node functions/test/smoke.cjs
+```
+
+Alternatively, with no emulator suite currently running, use the automated startup-and-shutdown command:
+
+```powershell
+$env:FRIZER_TEST_PROJECT="demo-frizer"
+firebase emulators:exec --project demo-frizer --only auth,functions,firestore "node functions/test/smoke.cjs"
+```
+
+Only synthetic accounts and test records are created. No real messages are sent.
+
+### Admin setup for a demo account
+
+Create an email/password account in the Authentication emulator UI, then grant the claim locally:
+
+```powershell
+$env:FIREBASE_AUTH_EMULATOR_HOST="127.0.0.1:9099"
+$env:GCLOUD_PROJECT="demo-frizer"
+node functions/scripts/grant-admin.cjs admin@example.com
+```
+
+Sign in at `/admin/login` with the account you created. The email shown is an example; use your own test email. Never publish real administrative credentials.
+
+## Project structure
+
+- `src/pages` – customer pages and admin dashboard
+- `src/components` – reusable UI components
+- `src/context`, `src/hooks` – nomination state and shared hooks
+- `src/services`, `src/firebase.js` – Firebase client integration
+- `src/lib` – bilingual copy and WhatsApp utilities
+- `functions/index.js` – callable backend endpoints
+- `functions/test/smoke.cjs` – emulator integration checks
+- `firestore.rules` – Firestore access rules
+
+See [backend documentation](docs/firebase-backend.md) for collections, deployment considerations and limitations.

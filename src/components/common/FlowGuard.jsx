@@ -1,5 +1,5 @@
 import { Navigate } from "react-router-dom";
-import { useNomination } from "../../context/NominationContext";
+import { useNomination } from "../../hooks/useNomination";
 import { isValidPhone } from "../../lib/whatsapp";
 export default function FlowGuard({ step, children }) {
   const { data } = useNomination();

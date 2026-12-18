@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import EnglishLogo from "../assets/English.png";
+import EnglishLogo from "../assets/english.png";
 import ArabicLogo from "../assets/arabic.png";
 import "../styles/footer.css";
 

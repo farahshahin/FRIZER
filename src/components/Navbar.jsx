@@ -2,11 +2,69 @@
 import { useState, useEffect } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useNomination } from "../context/NominationContext";
+import { useNomination } from "../hooks/useNomination";
 import useIsMobile from "../hooks/useMobile";
 
-import EnglishLogo from "../assets/English.png";
+import EnglishLogo from "../assets/english.png";
 import ArabicLogo from "../assets/arabic.png";
+
+const linkClass = ({ isActive }) =>
+    `frizer-link ${isActive ? "active" : ""}`;
+
+const LanguageButton = ({ isArabic, onClick, tabIndex }) => (
+    <button
+        type="button"
+        className="frizer-language"
+        onClick={onClick}
+        tabIndex={tabIndex}
+        aria-label={isArabic ? "Change language to English" : "تغيير اللغة للعربية"}
+    >
+        <i className="bi bi-globe2" aria-hidden="true"></i>
+        <span>{isArabic ? "English" : "العربية"}</span>
+        <i className="bi bi-arrow-left-right language-arrow" aria-hidden="true"></i>
+    </button>
+);
+
+const StartButton = ({ label, onClick }) => (
+    <button
+        type="button"
+        className="frizer-start-btn"
+        onClick={onClick}
+    >
+        <span>{label}</span>
+        <i className="bi bi-arrow-up-right" aria-hidden="true"></i>
+    </button>
+);
+
+const NavigationLinks = ({ isArabic, t, closeMenu }) => (
+    <>
+        <NavLink
+            to="/"
+            end
+            className={linkClass}
+            onClick={closeMenu}
+        >
+            {isArabic ? "الرئيسية" : "Home"}
+        </NavLink>
+
+        <NavLink
+            to="/feedback?mode=nomination"
+            className={linkClass}
+            onClick={closeMenu}
+        >
+            {t("navbar.nomination")}
+        </NavLink>
+
+        <NavLink
+            to="/feedback"
+            className={linkClass}
+            onClick={closeMenu}
+        >
+            {isArabic ? "أعطي رأيك" : "Give feedback"}
+        </NavLink>
+    </>
+);
+
 
 export default function Navbar() {
     const { t, i18n } = useTranslation();
@@ -60,64 +118,11 @@ export default function Navbar() {
         closeMenu();
     };
 
-    const linkClass = ({ isActive }) =>
-        `frizer-link ${isActive ? "active" : ""}`;
-
-    const LanguageButton = () => (
-        <button
-            type="button"
-            className="frizer-language"
-            onClick={changeLanguage}
-            aria-label={isArabic ? "Change language to English" : "تغيير اللغة للعربية"}
-        >
-            <i className="bi bi-globe2" aria-hidden="true"></i>
-            <span>{isArabic ? "English" : "العربية"}</span>
-            <i className="bi bi-arrow-left-right language-arrow" aria-hidden="true"></i>
-        </button>
-    );
-
-    const StartButton = () => (
-        <button
-            type="button"
-            className="frizer-start-btn"
-            onClick={() => {
-                closeMenu();
-                reset(); navigate("/feedback?mode=nomination");
-            }}
-        >
-            <span>{t("navbar.start")}</span>
-            <i className="bi bi-arrow-up-right" aria-hidden="true"></i>
-        </button>
-    );
-
-    const NavigationLinks = () => (
-        <>
-            <NavLink
-                to="/"
-                end
-                className={linkClass}
-                onClick={closeMenu}
-            >
-                {isArabic ? "الرئيسية" : "Home"}
-            </NavLink>
-
-            <NavLink
-                to="/feedback?mode=nomination"
-                className={linkClass}
-                onClick={closeMenu}
-            >
-                {t("navbar.nomination")}
-            </NavLink>
-
-            <NavLink
-                to="/feedback"
-                className={linkClass}
-                onClick={closeMenu}
-            >
-                {isArabic ? "أعطي رأيك" : "Give feedback"}
-            </NavLink>
-        </>
-    );
+    const startNomination = () => {
+        closeMenu();
+        reset();
+        navigate("/feedback?mode=nomination");
+    };
 
     return (
         <>
@@ -136,19 +141,19 @@ export default function Navbar() {
                         <img src={logo} alt="FRIZER" className="frizer-logo" />
                     </NavLink>
 
-                    {inFlow && <div className="d-flex align-items-center gap-2"><LanguageButton/><button type="button" className="frizer-language" onClick={leave}>{isArabic ? "خروج" : "Exit"}</button></div>}
+                    {inFlow && <div className="d-flex align-items-center gap-2"><LanguageButton isArabic={isArabic} onClick={changeLanguage}/><button type="button" className="frizer-language" onClick={leave}>{isArabic ? "خروج" : "Exit"}</button></div>}
                     {/* Desktop Navigation */}
                     {!isMobile && !inFlow && (
                         <div className="frizer-nav-center">
-                            <NavigationLinks />
+                            <NavigationLinks isArabic={isArabic} t={t} closeMenu={closeMenu}/>
                         </div>
                     )}
 
                     {/* Desktop Actions */}
                     {!isMobile && !inFlow && (
                         <div className="frizer-actions">
-                            <StartButton />
-                            <LanguageButton />
+                            <StartButton label={t("navbar.start")} onClick={startNomination}/>
+                            <LanguageButton isArabic={isArabic} onClick={changeLanguage}/>
                         </div>
                     )}
 
@@ -165,7 +170,7 @@ export default function Navbar() {
                                 <i className="bi bi-list" aria-hidden="true"></i>
                             </button>
 
-                            <StartButton />
+                            <StartButton label={t("navbar.start")} onClick={startNomination}/>
                         </div>
                     )}
                 </nav>
@@ -224,7 +229,7 @@ export default function Navbar() {
                         </div>
 
                         <div className="frizer-fullscreen-language">
-                            <LanguageButton />
+                            <LanguageButton isArabic={isArabic} onClick={changeLanguage} tabIndex={menuOpen ? 0 : -1}/>
                         </div>
                     </div>
                 </div>

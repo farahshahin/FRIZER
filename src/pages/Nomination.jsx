@@ -2,7 +2,7 @@ import {createNomination} from "../services/backend";
 import useBackendSubmit from "../hooks/useBackendSubmit";
 import {useRef} from "react";
 
-import { useNomination } from "../context/NominationContext";
+import { useNomination } from "../hooks/useNomination";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";

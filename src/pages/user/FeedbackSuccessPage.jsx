@@ -2,7 +2,7 @@ import {Navigate} from "react-router-dom";
 import { Link } from "react-router-dom";
 import { StepShell } from "../../components/common/StepShell";
 import { useLanguage } from "../../hooks/useFlowLanguage";
-import { useNomination } from "../../context/NominationContext";
+import { useNomination } from "../../hooks/useNomination";
 export default function FeedbackSuccessPage() {
  const { lang } = useLanguage();
  const { data, reset } = useNomination();

@@ -5,7 +5,7 @@ import {useState} from "react";
 import {Link} from "react-router-dom";
 import {StepShell} from "../common/StepShell";
 import {useLanguage} from "../../hooks/useFlowLanguage";
-import {useNomination} from "../../context/NominationContext";
+import {useNomination} from "../../hooks/useNomination";
 import {buildInviteMessage,buildWhatsAppLink,INVITE_COPY,isValidPhone} from "../../lib/whatsapp";
 const asset="https://wait-for-the-green-light.lovable.app/__l5e/assets-v1/";
 export default function InvitationCard(){

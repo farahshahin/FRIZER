@@ -4,7 +4,7 @@ import {useNavigate} from "react-router-dom";
 
 import {ChoiceChips,fieldClass,StepShell} from "../common/StepShell";
 import {useLanguage} from "../../hooks/useFlowLanguage";
-import {useNomination} from "../../context/NominationContext";
+import {useNomination} from "../../hooks/useNomination";
 export default function PredictionForm() {
   const {run,busy,error}=useBackendSubmit();
   const { data, update } = useNomination();

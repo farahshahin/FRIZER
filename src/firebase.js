@@ -1,8 +1,6 @@
 
 import { initializeApp } from "firebase/app";
-import { getAnalytics, isSupported } from "firebase/analytics";
 import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
 
 // Firebase Configuration
 const firebaseConfig = {
@@ -15,26 +13,29 @@ const firebaseConfig = {
     measurementId: "G-5XR7MWE935"
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
+// During emulator testing, allow an isolated demo project without changing production configuration.
+const useEmulators = import.meta.env.DEV && import.meta.env.VITE_USE_FIREBASE_EMULATORS === "true";
+const emulatorProjectId = import.meta.env.VITE_FIREBASE_EMULATOR_PROJECT_ID;
+const app = initializeApp(useEmulators && emulatorProjectId
+    ? { ...firebaseConfig, projectId: emulatorProjectId }
+    : firebaseConfig);
 
 // Firebase Authentication
 export const auth = getAuth(app);
 
-// Cloud Firestore
-export const db = getFirestore(app);
-
 // Firebase Analytics
 export let analytics = null;
 
-isSupported()
-    .then((supported) => {
-        if (supported) {
-            analytics = getAnalytics(app);
-        }
-    })
-    .catch((error) => {
-        console.warn("Firebase Analytics is unavailable:", error);
-    });
+// Firestore access is handled by Cloud Functions. Analytics is optional and
+// loaded separately in production; local testing never sends analytics events.
+if (import.meta.env.PROD) {
+    import("firebase/analytics")
+        .then(async ({ getAnalytics, isSupported }) => {
+            if (await isSupported()) analytics = getAnalytics(app);
+        })
+        .catch((error) => {
+            console.warn("Firebase Analytics is unavailable:", error);
+        });
+}
 
 export default app;

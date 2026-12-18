@@ -50,7 +50,7 @@ export default function AdminPage({login = false}) {
     let active=true;
     httpsCallable(getFunctions(app,"europe-west1"),"adminDashboard")({})
       .then(r=>{if(active)setData(r.data);})
-      .catch(()=>{if(active)setError(t("تعذر تحميل البيانات","Unable to load data"));});
+      .catch(()=>{if(active)setError(ar ? "تعذر تحميل البيانات" : "Unable to load data");});
     return ()=>{active=false;};
   },[role,login,ar]);
   if(role===null) return <main className="fr-admin">{t("جار التحميل","Loading")}</main>;

@@ -1,5 +1,5 @@
 import {useParams, Link} from "react-router-dom";
-import {useNomination} from "../../context/NominationContext";
+import {useNomination} from "../../hooks/useNomination";
 import {useState} from "react";
 import {useLanguage} from "../../hooks/useFlowLanguage";
 import {openInvitation} from "../../services/backend";

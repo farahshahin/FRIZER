@@ -1,8 +1,5 @@
 
-export default function NominationProgress({ isArabic = true }) {
-    const steps = isArabic
-        ? ["الترشيح", "التخمين", "النتيجة"]
-        : ["Nomination", "Guess", "Reveal"];
+export default function NominationProgress({ steps }) {
 
     return (
         <>
