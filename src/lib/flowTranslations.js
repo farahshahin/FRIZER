@@ -99,13 +99,9 @@ const ar = {
     notReadyLink: "اكتب اسمه ورقمه أول",
   },
   sent: {
-    title: "تم إرسال الترشيح 🎉",
-    added: (n) => `+${n} نقطة أُضيفت لرصيدك`,
-    unit: "نقطة",
-    remaining: (n) => `باقي ${n} نقطة عند أول شراء من دعوتك.`,
-    wallet: "متابعة رصيدي",
-    celebrate: "احتفل",
-    progress: "رصيد النقاط",
+    title: "تم فتح WhatsApp",
+    intro: "أكمل إرسال الدعوة داخل واتساب. لم يتم تأكيد إرسالها بعد.",
+    home: "العودة للرئيسية",
   },
 };
 
@@ -209,13 +205,9 @@ const en = {
     notReadyLink: "Write their name and number first",
   },
   sent: {
-    title: "Nomination sent 🎉",
-    added: (n) => `+${n} points added to your balance`,
-    unit: "points",
-    remaining: (n) => `${n} more points when your invite makes its first purchase.`,
-    wallet: "Track my balance",
-    celebrate: "Celebrate",
-    progress: "Points balance",
+    title: "WhatsApp opened",
+    intro: "Complete sending the invitation in WhatsApp. Delivery has not been confirmed.",
+    home: "Back to home",
   },
 };
 

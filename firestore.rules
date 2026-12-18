@@ -6,7 +6,6 @@ service cloud.firestore {
   match /feedbacks/{id} { allow read: if request.auth != null && resource.data.ownerId == request.auth.uid; allow write: if false; }
   match /nominations/{id} { allow read: if request.auth != null && resource.data.ownerId == request.auth.uid; allow write: if false; }
   match /invitations/{id} { allow read, write: if false; }
-  match /rewards/{id} { allow read: if request.auth != null && resource.data.ownerId == request.auth.uid; allow write: if false; }
   match /{document=**} { allow read, write: if false; }
  }
 }
