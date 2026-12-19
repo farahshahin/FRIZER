@@ -15,7 +15,7 @@ npm ci
 npm --prefix functions ci
 npm run lint
 npm --prefix functions run lint
-node --test tests/customerSession.test.js
+node --test tests/customerSession.test.js tests/nominationDraft.test.js
 npm run build
 ```
 

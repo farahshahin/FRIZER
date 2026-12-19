@@ -4,7 +4,7 @@ import {useRef} from "react";
 
 import { useNomination } from "../hooks/useNomination";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import NominationProgress from "../components/nomination/NominationProgress";
@@ -15,19 +15,25 @@ import NominationStyles from "../components/nomination/NominationStyles";
 
 export default function Nomination() {
     const navigate = useNavigate();
-    const { data, update } = useNomination();
+    const { data, update, updateNominationDraft } = useNomination();
     const {run,busy,error}=useBackendSubmit();
     const submissionId=useRef(null);
     const { i18n } = useTranslation();
 
     const isArabic = i18n.language?.startsWith("ar");
 
-    const [name, setName] = useState("");
-    const [phone, setPhone] = useState("");
-    const [dialCode, setDialCode] = useState("+970");
-    const [selectedReasons, setSelectedReasons] = useState([]);
-    const [customReason, setCustomReason] = useState("");
     const [errors, setErrors] = useState({});
+    const {name, phone, dialCode, reasons: selectedReasons, reasonText: customReason} = data.nominationDraft;
+    const setName = value => updateNominationDraft({name: value});
+    const setPhone = value => updateNominationDraft({phone: value});
+    const setDialCode = value => updateNominationDraft({dialCode: value});
+    const setCustomReason = value => updateNominationDraft({reasonText: value});
+
+    // A saved nomination is immutable in the backend. Start a new flow to
+    // nominate again instead of accidentally creating a duplicate on Back.
+    if (data.nominationComplete) {
+        return <Navigate to={data.predictionComplete ? "/invite" : "/guess"} replace />;
+    }
 
     const steps = isArabic
         ? ["الترشيح", "توقّع رأيه", "الدعوة"]
@@ -61,11 +67,11 @@ export default function Nomination() {
     ];
 
     const toggleReason = (id) => {
-        setSelectedReasons((previous) =>
-            previous.includes(id)
-                ? previous.filter((reason) => reason !== id)
-                : [...previous, id]
-        );
+        updateNominationDraft({
+            reasons: selectedReasons.includes(id)
+                ? selectedReasons.filter((reason) => reason !== id)
+                : [...selectedReasons, id],
+        });
 
         setErrors((previous) => ({
             ...previous,

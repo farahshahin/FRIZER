@@ -7,6 +7,7 @@ const STARS=[1,2,3,4,5];
 import {ChoiceChips,fieldClass,StepShell} from "../common/StepShell";
 import {useLanguage} from "../../hooks/useFlowLanguage";
 import {useNomination} from "../../hooks/useNomination";
+import {createNominationDraft} from "../../lib/nominationDraft";
 export default function FeedbackForm() {
   const {run,busy,error}=useBackendSubmit();
   const submissionId=useRef(null);
@@ -38,7 +39,7 @@ export default function FeedbackForm() {
           run(async () => {
           submissionId.current ??= crypto.randomUUID();
           const result = await saveFeedback({id:submissionId.current,rating:data.rating,reasons:data.feedbackReasons,text:data.feedback},{continueChain: Boolean(data.sourceInvitationId)});
-          update({feedbackId:result.id,nominationId:"",feedbackComplete: nominationMode, nominationComplete:false, predictionComplete:false, name:"", phone:"", reasons:[], reasonText:"", guesses:[], guessText:""});
+          update({feedbackId:result.id,nominationId:"",feedbackComplete: nominationMode, nominationComplete:false, predictionComplete:false, name:"", phone:"", reasons:[], reasonText:"", guesses:[], guessText:"", nominationDraft:createNominationDraft()});
           navigate(nominationMode ? "/nomination" : "/feedback/success");
           });
         }}

@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Firebase Emulator exports contain private test accounts and data.
+/firebase-export/
+/firebase-export-*/
+/emulator-data/

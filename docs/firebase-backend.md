@@ -51,7 +51,7 @@ npm ci
 npm --prefix functions ci
 npm run lint
 npm --prefix functions run lint
-node --test tests/customerSession.test.js
+node --test tests/customerSession.test.js tests/nominationDraft.test.js
 npm run build
 ```
 
@@ -101,8 +101,10 @@ Replace the example email with the approved administrator's real email. Sign in 
 With the local suite already running, export test data from another terminal to a folder outside the repository:
 
 ```powershell
-firebase emulators:export "$env:USERPROFILE\FRIZER-demo-data"
+firebase emulators:export "$env:USERPROFILE\FRIZER-demo-data" --project demo-frizer
 ```
+
+Confirm that export completed and the folder contains the manifest and Auth/Firestore export files before stopping the suite. If export fails, keep the suite running; inspect its terminal output and preserve any temporary export folders. Do not overwrite a good backup, commit exports, or stop the emulator until the data is backed up.
 
 Stop the suite with Ctrl+C. On subsequent launches:
 
