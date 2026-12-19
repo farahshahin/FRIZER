@@ -1,6 +1,6 @@
 import {createInvitation} from "../../services/backend";
 import useBackendSubmit from "../../hooks/useBackendSubmit";
-import sandwich from "../../assets/frizer-sandwich.webp";
+import sandwich from "../../assets/frizerSandwich.png";
 import {useState} from "react";
 import {Link} from "react-router-dom";
 import {StepShell} from "../common/StepShell";
