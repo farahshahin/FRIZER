@@ -76,7 +76,6 @@ function Dashboard({ data, ar, t }) {
     [t("التقييمات", "Feedback"), data.counts.feedbacks, "chat-heart"],
     [t("الترشيحات", "Nominations"), data.counts.nominations, "person-plus"],
     [t("الدعوات", "Invitations"), data.counts.invitations, "send"],
-    [t("الدعوات المفتوحة", "Opened invitations"), data.opened, "envelope-open"],
     [t("متوسط التقييم", "Average rating"), average, "star"],
   ];
   return (

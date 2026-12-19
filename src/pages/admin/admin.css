@@ -131,6 +131,7 @@
 .fr-admin-dashboard { width: min(100% - 32px, 1152px); margin: 0 auto; padding-block: clamp(28px, 5vw, 52px); }
 .fr-admin-dashboard h1 { margin-bottom: 28px; }
 .fr-admin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+.fr-admin-grid > .fr-admin-metric:last-child { grid-column: 1 / -1; }
 .fr-admin-metric {
     display: flex;
     flex-direction: column;
@@ -214,12 +215,15 @@
     .fr-admin-chain-row { margin-inline-start: 0; }
 }
 @media (min-width: 768px) {
-    .fr-admin-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .fr-admin-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+    .fr-admin-grid > .fr-admin-metric { grid-column: span 2; }
+    .fr-admin-grid > .fr-admin-metric:nth-last-child(-n+2) { grid-column: span 3; }
     .fr-admin-recent { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 992px) {
     .fr-admin-overview { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
 }
 @media (min-width: 1200px) {
-    .fr-admin-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .fr-admin-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .fr-admin-grid > .fr-admin-metric:nth-child(n) { grid-column: auto; }
 }
