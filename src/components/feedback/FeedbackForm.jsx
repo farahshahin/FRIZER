@@ -37,7 +37,7 @@ export default function FeedbackForm() {
           if (!rated) return;
           run(async () => {
           submissionId.current ??= crypto.randomUUID();
-          const result = await saveFeedback({id:submissionId.current,rating:data.rating,reasons:data.feedbackReasons,text:data.feedback});
+          const result = await saveFeedback({id:submissionId.current,rating:data.rating,reasons:data.feedbackReasons,text:data.feedback},{continueChain: Boolean(data.sourceInvitationId)});
           update({feedbackId:result.id,nominationId:"",feedbackComplete: nominationMode, nominationComplete:false, predictionComplete:false, name:"", phone:"", reasons:[], reasonText:"", guesses:[], guessText:""});
           navigate(nominationMode ? "/nomination" : "/feedback/success");
           });

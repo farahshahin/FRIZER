@@ -15,10 +15,11 @@ const firebaseConfig = {
 
 // During emulator testing, allow an isolated demo project without changing production configuration.
 const useEmulators = import.meta.env.DEV && import.meta.env.VITE_USE_FIREBASE_EMULATORS === "true";
-const emulatorProjectId = import.meta.env.VITE_FIREBASE_EMULATOR_PROJECT_ID;
-const app = initializeApp(useEmulators && emulatorProjectId
-    ? { ...firebaseConfig, projectId: emulatorProjectId }
-    : firebaseConfig);
+const emulatorProjectId = import.meta.env.VITE_FIREBASE_EMULATOR_PROJECT_ID || firebaseConfig.projectId;
+// Keep emulator login sessions separate from production and from other emulator projects.
+const app = useEmulators
+    ? initializeApp({ ...firebaseConfig, projectId: emulatorProjectId }, `frizer-emulator-${emulatorProjectId}`)
+    : initializeApp(firebaseConfig);
 
 // Firebase Authentication
 export const auth = getAuth(app);

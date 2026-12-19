@@ -15,6 +15,7 @@ npm ci
 npm --prefix functions ci
 npm run lint
 npm --prefix functions run lint
+node --test tests/customerSession.test.js
 npm run build
 ```
 
@@ -61,6 +62,16 @@ firebase emulators:exec --project demo-frizer --only auth,functions,firestore "n
 ```
 
 Only synthetic accounts and test records are created. No real messages are sent.
+
+The client keeps emulator sessions separate per project. If a saved anonymous session becomes invalid after restarting an emulator, a new feedback or invitation flow can recover automatically. An existing nomination or claimed invitation must be restarted if its original identity is lost; the app never bypasses ownership checks. The first run after this change may require signing in to the emulator admin account again.
+
+To reproduce the stale-session recovery with a real Auth emulator, stop any running emulator suite first and run:
+
+```powershell
+firebase emulators:exec --project demo-frizer-session --only auth "node tests/customerSession.emulator.mjs"
+```
+
+This test deletes only its own synthetic anonymous account and simulates a callable authentication rejection to verify recovery.
 
 ### Admin setup for a demo account
 
