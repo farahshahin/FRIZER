@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowDoodle, LoopDoodle, MarkDoodle, SparkDoodle, SquiggleDoodle } from "../components/common/Doodles";
 import { useLanguage } from "../hooks/useFlowLanguage";
 import "../styles/home.css";
-import sandwich from "../assets/frizer-sandwich.webp";
+import sandwich from "../assets/frizerSandwich.png";
 export default function HomePage() {
   const { t } = useLanguage();
   return (
