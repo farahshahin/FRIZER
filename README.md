@@ -43,7 +43,7 @@ $env:VITE_FIREBASE_EMULATOR_PROJECT_ID="demo-frizer"
 npm run dev
 ```
 
-Open the Vite URL printed in the terminal. The admin login is at `/admin/login`, and emulator data is visible at `http://127.0.0.1:4000`.
+Open the Vite URL printed in the terminal. The admin login is available from the footer outside the four customer flow steps or directly at `/admin/login`, and emulator data is visible at `http://127.0.0.1:4000`.
 
 ### Run backend tests
 
@@ -83,7 +83,7 @@ $env:GCLOUD_PROJECT="demo-frizer"
 node functions/scripts/grant-admin.cjs admin@example.com
 ```
 
-Sign in at `/admin/login` with the account you created. The email shown is an example; use your own test email. Never publish real administrative credentials.
+Choose Admin login in the footer (or visit `/admin/login`) and sign in with the account you created. The email shown is an example; use your own test email. Never publish real administrative credentials.
 
 ## Project structure
 

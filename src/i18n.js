@@ -8,6 +8,7 @@ const resources = {
                 tagline: "Good taste is worth sharing!",
                 navigation: "Footer navigation",
                 social: "Social media",
+                admin: "Admin login",
                 copyright: "© {{year}} FRIZER NOMINATE. All rights reserved.",
             },
             navbar: {
@@ -44,6 +45,7 @@ const resources = {
                 tagline: "الطعم الحلو ما بنخليه لحالنا!",
                 navigation: "روابط التذييل",
                 social: "وسائل التواصل الاجتماعي",
+                admin: "دخول الإدارة",
                 copyright: "© {{year}} FRIZER NOMINATE. جميع الحقوق محفوظة.",
             },
             navbar: {

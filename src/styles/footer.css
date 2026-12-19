@@ -63,6 +63,26 @@
     color: #6f6259;
     font-size: 12px;
     overflow-wrap: anywhere;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 16px;
+}
+.frizer-footer-admin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    color: #6f6259;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.frizer-footer-admin:hover, .frizer-footer-admin.active {
+    color: #b94f00;
+    text-decoration: underline;
 }
 @media (max-width: 575.98px) {
     .frizer-footer { padding-top: 22px; }

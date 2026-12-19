@@ -34,7 +34,15 @@ export default function Footer() {
                         </a>
                     ))}
                 </div>
-                <p className="frizer-footer-copyright">{t("footer.copyright", { year: new Date().getFullYear() })}</p>
+                <div className="frizer-footer-copyright">
+                    <span>{t("footer.copyright", { year: new Date().getFullYear() })}</span>
+                    {!inFlow && (
+                        <NavLink to="/admin/login" className="frizer-footer-admin">
+                            <i className="bi bi-lock" aria-hidden="true" />
+                            {t("footer.admin")}
+                        </NavLink>
+                    )}
+                </div>
             </div>
         </footer>
     );
